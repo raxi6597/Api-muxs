@@ -1,0 +1,16 @@
+{
+  "name": "raxstudios-update-api",
+  "version": "1.2.0",
+  "description": "Proxy API para actualizaciones de MUXS (APK/EXE/PCK) vía itch.io",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5"
+  }
+}
