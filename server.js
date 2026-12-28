@@ -16,14 +16,14 @@ const ARTIFACTS = {
     filename: 'Muxs.apk',
     content_type: 'application/vnd.android.package-archive',
     size_bytes: 88600000,
-    sha256: '7ed10f89702f45ac56a0a0391b4afa80e1ad98650886e10fffc84413bc461d27'
+    sha256: '6a1c005f44a09e645a87e96d214afe45cb57b2b82c5f9a2a33bb16c0a3b3f3df'
   },
   exe: {
     upload_id: 22010853,
     filename: 'Muxs.exe',
     content_type: 'application/vnd.microsoft.portable-executable',
     size_bytes: 0,
-    sha256: '069672aac876778dd4616df0c00316e4f3d92d9773a4335365788a13d4d150d3'
+    sha256: '7e6bb24c123f1d41b97bc3a13e3f1279c7220d74314dbe3cef232d7f0922022d'
   },
   pck: {
     upload_id: 22010855,
