@@ -12,30 +12,24 @@ const ITCH_API_KEY = process.env.ITCH_API_KEY;
 // Upload IDs reales de itch.io y hashes SHA-256 verificados
 const ARTIFACTS = {
   apk: {
-    upload_id: 22076484,
+    upload_id: 22078212,
     filename: 'Muxs.apk',
-    content_type: 'application/vnd.android.package-archive',
-    size_bytes: 88600000,
-    sha256: '6a1c005f44a09e645a87e96d214afe45cb57b2b82c5f9a2a33bb16c0a3b3f3df'
+    size_bytes: 88727546
   },
   exe: {
-    upload_id: 22076482,
+    upload_id: 22078210,
     filename: 'Muxs.exe',
-    content_type: 'application/vnd.microsoft.portable-executable',
-    size_bytes: 0,
-    sha256: '7e6bb24c123f1d41b97bc3a13e3f1279c7220d74314dbe3cef232d7f0922022d'
+    size_bytes: 133964800
   },
   pck: {
-    upload_id: 22076483,
+    upload_id: 22078211,
     filename: 'Muxs.pck',
-    content_type: 'application/octet-stream',
-    size_bytes: 0,
-    sha256: '5c04dca1891fe93a314fdc4ab43c8be4436fe7989f54217e20145be54ae7e293'
+    size_bytes: 4268108
   }
 };
 
 const VERSION_CONFIG = {
-  current: '1.4.0',
+  current: '1.4.3',
   message: 'Nueva versión disponible.',
   platforms: {
     android: {
