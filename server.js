@@ -59,6 +59,8 @@ const VERSION_CONFIG = {
   }
 };
 
+const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+
 // ==================== Middleware ====================
 app.use(express.json());
 
@@ -81,6 +83,11 @@ const downloadLimiter = rateLimit({
 
 // ==================== Utilidades ====================
 
+/**
+ * Solicita a la API de itch.io el enlace temporal de descarga.
+ * Usa api.itch.io (v2) con redirect: 'follow' para evitar el challenge de Cloudflare.
+ * Devuelve { url, size } o lanza un error.
+ */
 async function getItchDownloadUrl(uploadId) {
   if (!ITCH_API_KEY) {
     throw new Error('ITCH_API_KEY no configurada');
@@ -89,35 +96,79 @@ async function getItchDownloadUrl(uploadId) {
     throw new Error('upload_id no configurado para este artefacto');
   }
 
-  const endpoint = `https://itch.io/api/1/key/upload/${uploadId}/download`;
+  const endpoint = `https://api.itch.io/uploads/${uploadId}/download`;
 
   const response = await fetch(endpoint, {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${ITCH_API_KEY}`,
-      'Accept': 'application/json'
-    }
+      'Accept': 'application/json',
+      'User-Agent': BROWSER_UA
+    },
+    redirect: 'follow'
   });
 
   if (!response.ok) {
     throw new Error(`itch.io respondió HTTP ${response.status}`);
   }
 
-  let data;
-  try {
-    data = await response.json();
-  } catch {
-    throw new Error('Respuesta de itch.io no es JSON válido');
+  // La v2 redirige directamente al CDN; response.url es la URL final firmada.
+  // Si por alguna razón devuelve JSON con {url}, lo aceptamos también.
+  const contentType = response.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error('Respuesta de itch.io no es JSON válido');
+    }
+    if (!data || typeof data.url !== 'string' || !data.url.startsWith('https://')) {
+      throw new Error('Respuesta de itch.io sin URL válida');
+    }
+    return {
+      url: data.url,
+      size: typeof data.size === 'number' ? data.size : null
+    };
   }
 
-  if (!data || typeof data.url !== 'string' || !data.url.startsWith('https://')) {
-    throw new Error('Respuesta de itch.io sin URL válida');
+  // Si ya es un redirect seguido al CDN, response.url es la URL final
+  if (typeof response.url === 'string' && response.url.startsWith('https://')) {
+    return {
+      url: response.url,
+      size: null
+    };
   }
 
-  return {
-    url: data.url,
-    size: typeof data.size === 'number' ? data.size : null
-  };
+  throw new Error('Respuesta de itch.io sin URL válida');
+}
+
+/**
+ * Descarga el stream del artefacto con reintento si el enlace expira.
+ */
+async function fetchUpstreamWithRetry(uploadId, artifactKey) {
+  let signed = await getItchDownloadUrl(uploadId);
+
+  let upstream = await fetch(signed.url, {
+    method: 'GET',
+    redirect: 'follow',
+    headers: {
+      'User-Agent': BROWSER_UA
+    }
+  });
+
+  if (!upstream.ok || !upstream.body) {
+    console.warn(`[download:${artifactKey}] Enlace expiró (HTTP ${upstream.status}), reintentando con enlace nuevo...`);
+    signed = await getItchDownloadUrl(uploadId);
+    upstream = await fetch(signed.url, {
+      method: 'GET',
+      redirect: 'follow',
+      headers: {
+        'User-Agent': BROWSER_UA
+      }
+    });
+  }
+
+  return { signed, upstream };
 }
 
 function streamArtifact(artifactKey) {
@@ -133,25 +184,16 @@ function streamArtifact(artifactKey) {
     }
 
     let signed;
+    let upstream;
+
     try {
-      signed = await getItchDownloadUrl(artifact.upload_id);
+      const result = await fetchUpstreamWithRetry(artifact.upload_id, artifactKey);
+      signed = result.signed;
+      upstream = result.upstream;
     } catch (err) {
-      console.error(`[download:${artifactKey}] Error pidiendo URL a itch.io:`, err.message);
+      console.error(`[download:${artifactKey}] Error obteniendo stream:`, err.message);
       return res.status(502).json({
         error: 'No se pudo obtener el enlace de descarga desde itch.io'
-      });
-    }
-
-    let upstream;
-    try {
-      upstream = await fetch(signed.url, {
-        method: 'GET',
-        redirect: 'follow'
-      });
-    } catch (err) {
-      console.error(`[download:${artifactKey}] Error conectando al enlace firmado:`, err.message);
-      return res.status(502).json({
-        error: 'No se pudo conectar con el servidor de descargas'
       });
     }
 
@@ -242,9 +284,13 @@ app.use((err, req, res, next) => {
 
 // ==================== Arranque ====================
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`[server] Escuchando en puerto ${PORT}`);
   if (!ITCH_API_KEY) {
     console.warn('[server] ADVERTENCIA: ITCH_API_KEY no está definida');
   }
 });
+
+// Fix 502 intermitente en Render
+server.keepAliveTimeout = 120000;
+server.headersTimeout = 120000;
