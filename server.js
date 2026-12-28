@@ -12,21 +12,21 @@ const ITCH_API_KEY = process.env.ITCH_API_KEY;
 // Upload IDs reales de itch.io y hashes SHA-256 verificados
 const ARTIFACTS = {
   apk: {
-    upload_id: 22010854,
+    upload_id: 22076484,
     filename: 'Muxs.apk',
     content_type: 'application/vnd.android.package-archive',
     size_bytes: 88600000,
     sha256: '6a1c005f44a09e645a87e96d214afe45cb57b2b82c5f9a2a33bb16c0a3b3f3df'
   },
   exe: {
-    upload_id: 22010853,
+    upload_id: 22076482,
     filename: 'Muxs.exe',
     content_type: 'application/vnd.microsoft.portable-executable',
     size_bytes: 0,
     sha256: '7e6bb24c123f1d41b97bc3a13e3f1279c7220d74314dbe3cef232d7f0922022d'
   },
   pck: {
-    upload_id: 22010855,
+    upload_id: 22076483,
     filename: 'Muxs.pck',
     content_type: 'application/octet-stream',
     size_bytes: 0,
