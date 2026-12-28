@@ -52,7 +52,7 @@ const ARTIFACTS = {
         filename: 'Muxs.apk',
         size_bytes: 88727546,
         content_type: 'application/vnd.android.package-archive',
-        sha256: getSHA256(process.env.SHA256_APK)
+        sha256: '4a4180b3d2e3f1744bb5cb889b69d50da389e3db668a04b688e9238c8ff83203'
     },
 
     exe: {
@@ -60,7 +60,7 @@ const ARTIFACTS = {
         filename: 'Muxs.exe',
         size_bytes: 133964800,
         content_type: 'application/vnd.microsoft.portable-executable',
-        sha256: getSHA256(process.env.SHA256_EXE)
+        sha256: '80e96a462c79fa1aae4a5bb84ddce7a2c1986b8d1a9a1f6b8a4455ca58bc7610'
     },
 
     pck: {
@@ -68,7 +68,7 @@ const ARTIFACTS = {
         filename: 'Muxs.pck',
         size_bytes: 4268108,
         content_type: 'application/octet-stream',
-        sha256: getSHA256(process.env.SHA256_PCK)
+        sha256: '5c04dca1891fe93a314fdc4ab43c8be4436fe7989f54217e20145be54ae7e293'
     }
 };
 
