@@ -48,7 +48,7 @@ function getSHA256(value) {
 
 const ARTIFACTS = {
     apk: {
-        upload_id: 22078212,
+        upload_id: 22108653,
         filename: 'Muxs.apk',
         size_bytes: 88727546,
         content_type: 'application/vnd.android.package-archive',
@@ -56,7 +56,7 @@ const ARTIFACTS = {
     },
 
     exe: {
-        upload_id: 22078210,
+        upload_id: 22108651,
         filename: 'Muxs.exe',
         size_bytes: 133964800,
         content_type: 'application/vnd.microsoft.portable-executable',
@@ -64,7 +64,7 @@ const ARTIFACTS = {
     },
 
     pck: {
-        upload_id: 22078211,
+        upload_id: 22108650,
         filename: 'Muxs.pck',
         size_bytes: 4268108,
         content_type: 'application/octet-stream',
